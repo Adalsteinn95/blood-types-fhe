@@ -1,0 +1,38 @@
+[package]
+name = "fhe-blood-types"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+[dependencies]
+# FHE library — TFHE-rs provides boolean gate operations over encrypted data.
+# x86_64-unix enables AVX2/AES-NI hardware acceleration on Linux x86-64.
+tfhe = { version = "0.7", features = ["shortint", "integer", "x86_64-unix"] }
+
+# Async HTTP server
+axum = { version = "0.7", features = ["json", "macros"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+bincode = "1"                 # compact binary serialization for FHE types
+base64 = { version = "0.22", features = ["std"] }
+
+# Error handling and utilities
+thiserror = "1"
+uuid = { version = "1", features = ["v4"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+
+# Speed up debug builds — TFHE-rs is very slow without optimizations.
+[profile.dev.package."*"]
+opt-level = 3
